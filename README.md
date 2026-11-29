@@ -58,17 +58,23 @@ Set up the laptop and robot first: [docs/setup.md](docs/setup.md).
 - [ ] Check topic names on your robot (`/odom`, `/imu/data`, `/cmd_vel` as TwistStamped) and adjust if needed
 - [ ] Freeze params: `git tag real-runs-v1`
 
-## Team
-| Who | Owns |
-| --- | --- |
-| Shamita | Benchmark software, EKF, test protocol, analysis |
-| (friend) | Robot hardware, ESP32 sensors, real-robot sessions, videos |
+## Goals, tasks and plan
+See [docs/plan.md](docs/plan.md): the research goal, the two-week plan (28 Nov - 11 Dec 2026), the task checklist and the papers to read.
 
-Workflow: work on a branch, open a pull request, the other person reviews. Log each robot session in `docs/sessions.md` (date, what changed, what broke).
+## Team
+Shamita and Pavan, working on all parts together.
+
+| Branch | Use |
+| --- | --- |
+| `main` | Working, reviewed version only |
+| `shamita` | Shamita's work |
+| `pavan` | Pavan's work |
+
+Workflow: commit to your own branch, open a pull request into `main`, the other person reviews. Log each robot session in `docs/sessions.md` (date, what changed, what broke).
 
 ## Related work
-- Systems (2026): DWB vs RPP vs MPPI benchmark in simulation
-- TU Hamburg, SIMPAR 2025: real-robot comparison of DWB, MPPI, RPP
+- [Systems 14(3):228, 2026](https://www.mdpi.com/2079-8954/14/3/228): DWB vs RPP vs MPPI benchmark in simulation
+- [SIMPAR 2025](https://www.researchgate.net/publication/391680785_Comparative_Analysis_of_Local_Trajectory_Planning_Algorithms_in_ROS2): real-robot comparison of DWB, MPPI, RPP
 - Macenski et al., Regulated Pure Pursuit, Autonomous Robots 2023
 - Moore & Stouch, robot_localization EKF, IAS-13 2014
 

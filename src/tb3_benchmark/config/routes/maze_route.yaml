@@ -1,0 +1,8 @@
+# Benchmark route: start pose + goals in the map frame (x, y in m, yaw in rad).
+# PLACEHOLDER values: measure your own maze and replace them.
+frame_id: map
+start: {x: 0.0, y: 0.0, yaw: 0.0}
+goals:
+  - {name: g1, x: 1.0, y: 0.0, yaw: 0.0}
+  - {name: g2, x: 1.0, y: 1.0, yaw: 1.57}
+  - {name: g3, x: 0.0, y: 1.0, yaw: 3.14}

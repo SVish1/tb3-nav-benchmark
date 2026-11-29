@@ -1,0 +1,19 @@
+# colcon
+build/
+install/
+log/
+# Python
+__pycache__/
+*.pyc
+.venv/
+# Data: keep CSV results, never commit rosbags (too large; store on a shared drive)
+data/bags/
+*.db3
+*.mcap
+analysis/out/
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+# ESP32 / PlatformIO
+esp32/**/.pio/

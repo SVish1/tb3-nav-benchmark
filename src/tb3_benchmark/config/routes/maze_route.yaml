@@ -1,8 +1,9 @@
-# Benchmark route: start pose + goals in the map frame (x, y in m, yaw in rad).
-# PLACEHOLDER values: measure your own maze and replace them.
+# Benchmark route in the simulated maze (worlds/maze.sdf), map frame = Gazebo world frame.
+# x, y in m, yaw in rad. The start must match the spawn pose in maze_sim.launch.py (-1.0, -1.0, yaw 0).
+# For the real maze, make a copy (e.g. real_maze_route.yaml) with poses measured on your real map.
 frame_id: map
-start: {x: 0.0, y: 0.0, yaw: 0.0}
+start: {x: -1.0, y: -1.0, yaw: 0.0}
 goals:
-  - {name: g1, x: 1.0, y: 0.0, yaw: 0.0}
-  - {name: g2, x: 1.0, y: 1.0, yaw: 1.57}
-  - {name: g3, x: 0.0, y: 1.0, yaw: 3.14}
+  - {name: g1_bottom_right, x: 1.0, y: -1.0, yaw: 1.5708}
+  - {name: g2_middle_left, x: -1.0, y: 0.0, yaw: 1.5708}
+  - {name: g3_top_right, x: 1.0, y: 1.0, yaw: 0.0}

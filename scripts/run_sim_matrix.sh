@@ -20,14 +20,14 @@ for planner in "${PLANNERS[@]}"; do
     ros2 run tb3_benchmark make_params --planner "$planner" --controller "$controller" --out "$params"
 
     echo "=== $planner + $controller + $ODOM: starting simulation ==="
-    setsid ros2 launch nav2_bringup tb3_simulation_launch.py \
-      headless:=True use_sim_time:=True params_file:="$params" > "/tmp/sim_${planner}_${controller}.log" 2>&1 &
+    setsid ros2 launch tb3_benchmark maze_sim.launch.py \
+      headless:=True use_rviz:=False params_file:="$params" > "/tmp/sim_${planner}_${controller}.log" 2>&1 &
     SIM_PGID=$!
     if [[ "$ODOM" == "fused" ]]; then
       setsid ros2 launch tb3_benchmark ekf.launch.py use_sim_time:=true > /tmp/ekf.log 2>&1 &
       EKF_PGID=$!
     fi
-    sleep 20  # let Gazebo + Nav2 come up
+    sleep 30  # let Gazebo + Nav2 come up
 
     ros2 run tb3_benchmark run_benchmark --planner "$planner" --controller "$controller" \
       --odometry "$ODOM" --env sim --runs "$RUNS" --ros-args -p use_sim_time:=true || true

@@ -17,6 +17,8 @@ setup(
         ("share/" + package_name + "/config/controllers", glob("config/controllers/*.yaml")),
         ("share/" + package_name + "/config/routes", glob("config/routes/*.yaml")),
         ("share/" + package_name + "/config", ["config/ekf.yaml"]),
+        ("share/" + package_name + "/worlds", glob("worlds/*.sdf")),
+        ("share/" + package_name + "/maps", glob("maps/*")),
     ],
     install_requires=["setuptools", "pyyaml"],
     zip_safe=True,

@@ -19,6 +19,9 @@ src/tb3_benchmark/            ROS 2 package
   config/planners/            navfn.yaml, smac2d.yaml
   config/controllers/         dwb.yaml, rpp.yaml, mppi.yaml (all capped at 0.15 m/s)
   config/routes/              benchmark route (start pose + goals)
+  worlds/, maps/              Gazebo maze world + its ground-truth map
+  tools/generate_maze.py      generates both from one wall list
+  launch/maze_sim.launch.py   Burger in the maze + Nav2 + RViz
   config/ekf.yaml             robot_localization EKF for the fused condition
   tb3_benchmark/make_params.py   builds one Nav2 params file per planner x controller
   tb3_benchmark/run_benchmark.py drives the route N times and logs metrics to CSV
@@ -32,11 +35,15 @@ docs/                         setup guide and experiment protocol
 
 ## Quick start (simulation)
 ```bash
+export TURTLEBOT3_MODEL=burger
 colcon build --symlink-install && source install/setup.bash
 
-# one config by hand
+# Burger in the benchmark maze + Nav2 + RViz
+ros2 launch tb3_benchmark maze_sim.launch.py
+
+# one benchmark config (3 runs of the route)
 ros2 run tb3_benchmark make_params --planner smac2d --controller mppi --out /tmp/nav2.yaml
-ros2 launch nav2_bringup tb3_simulation_launch.py use_sim_time:=True params_file:=/tmp/nav2.yaml
+ros2 launch tb3_benchmark maze_sim.launch.py params_file:=/tmp/nav2.yaml
 ros2 run tb3_benchmark run_benchmark --planner smac2d --controller mppi --odometry raw \
     --env sim --runs 3 --ros-args -p use_sim_time:=true
 
@@ -46,6 +53,21 @@ ros2 run tb3_benchmark run_benchmark --planner smac2d --controller mppi --odomet
 # results
 python3 analysis/analyze.py data/results
 ```
+
+### The maze
+`src/tb3_benchmark/worlds/maze.sdf` is a 3 m x 3 m S-shaped maze with 1 m corridors and one round post to steer around. The map `maps/maze.yaml` is its exact ground truth. Both are generated from one wall list by `src/tb3_benchmark/tools/generate_maze.py`: edit the walls there and rerun it, never edit the SDF or map by hand.
+
+```
++-----------------------------+
+|                        g3 * |
+|       +---------------------+
+| * g2       o                |
++---------------------+       |
+| S ->                   g1 * |
++-----------------------------+
+```
+To practise mapping, run `maze_sim.launch.py slam:=True`, drive with `ros2 run turtlebot3_teleop teleop_keyboard`, and save with `ros2 run nav2_map_server map_saver_cli -f my_maze`.
+
 Set up the laptop and robot first: [docs/setup.md](docs/setup.md).
 
 ## Real robot
@@ -54,7 +76,7 @@ Set up the laptop and robot first: [docs/setup.md](docs/setup.md).
 3. Record every run: `ros2 bag record -a -o data/bags/<config>_<run>`.
 
 ## Before the first real run
-- [ ] Replace the placeholder goals in `config/routes/maze_route.yaml` with poses measured in your maze map
+- [ ] Make `config/routes/real_maze_route.yaml` with goal poses measured on your real maze map
 - [ ] Check topic names on your robot (`/odom`, `/imu/data`, `/cmd_vel` as TwistStamped) and adjust if needed
 - [ ] Freeze params: `git tag real-runs-v1`
 

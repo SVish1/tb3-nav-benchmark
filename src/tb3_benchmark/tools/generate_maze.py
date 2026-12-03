@@ -125,6 +125,14 @@ def sdf_world() -> str:
       <link name="link">
         <collision name="collision">
           <geometry><plane><normal>0 0 1</normal><size>20 20</size></plane></geometry>
+          <!-- Standard Gazebo ground friction. With the default (mu = 1) the Burger's caster ball
+               drags as hard as the wheels grip, the wheels slip when turning on the spot and wheel
+               odometry overestimates the turn (measured: 190 deg reported vs 127 deg real). -->
+          <surface>
+            <friction>
+              <ode><mu>100</mu><mu2>50</mu2></ode>
+            </friction>
+          </surface>
         </collision>
         <visual name="visual">
           <geometry><plane><normal>0 0 1</normal><size>20 20</size></plane></geometry>

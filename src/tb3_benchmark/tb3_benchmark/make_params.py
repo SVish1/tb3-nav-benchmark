@@ -33,10 +33,29 @@ def apply_common_overrides(params: dict) -> dict:
     - Collision monitor: the base value lets a laser scan be at most 0.2 s old. On a loaded laptop
       (Gazebo + Nav2 + RViz in WSL) scans often arrive 0.2-0.3 s late, so the robot keeps getting
       stopped ("Robot to stop due to invalid source"). 1.0 s still catches a dead sensor.
+    - Inflation 0.5 m -> 0.25 m and AMCL updates during turns: see the comments in the code below.
     - Costmaps: the base config feeds the same /scan into both an obstacle layer and a voxel layer.
       The voxel layer only matters for 3D sensors; on a 2D LiDAR it doubles the work and, with late
       scans, leaves extra phantom obstacles. Keep obstacle + inflation only.
     """
+    for costmap in ("local_costmap", "global_costmap"):
+        node = params.get(costmap, {}).get(costmap, {}).get("ros__parameters", {})
+        if "inflation_layer" in node:
+            # Corridors in the maze are 1 m wide. A 0.5 m inflation radius paints the whole corridor
+            # as high cost, so NavFn's gradient path tracing gets lost on long routes ("Failed to create
+            # a plan from potential when a legal potential was found"). 0.25 m leaves a free lane in the
+            # middle and still keeps the 0.2 m wide Burger well away from walls.
+            node["inflation_layer"]["inflation_radius"] = 0.25
+            node["inflation_layer"]["cost_scaling_factor"] = 4.0
+
+    amcl = params.get("amcl", {}).get("ros__parameters", {})
+    if amcl:
+        # Wheel odometry overestimates rotation slightly (wheel slip on the spot turns), so AMCL
+        # re-checks against the LiDAR more often when turning and trusts rotation odometry less.
+        amcl["update_min_a"] = 0.1   # rad between filter updates (was 0.2)
+        amcl["alpha1"] = 0.4         # rotation noise from rotation (was 0.2)
+        amcl["max_beams"] = 120      # more scan points for matching (was 60)
+
     cm = params.get("collision_monitor", {}).get("ros__parameters", {})
     if "scan" in cm:
         cm["scan"]["source_timeout"] = 1.0

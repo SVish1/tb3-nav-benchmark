@@ -17,13 +17,50 @@ Examples:
 Needs TURTLEBOT3_MODEL=burger and the turtlebot3_gazebo, ros_gz_sim and nav2_bringup packages.
 """
 import os
+import tempfile
 
+import yaml
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import AppendEnvironmentVariable, DeclareLaunchArgument, IncludeLaunchDescription, SetEnvironmentVariable
+from launch.actions import (AppendEnvironmentVariable, DeclareLaunchArgument, IncludeLaunchDescription,
+                            OpaqueFunction, SetEnvironmentVariable)
 from launch.conditions import IfCondition, UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
+
+
+def with_initial_pose(context, *args, **kwargs):
+    """Start Nav2 with AMCL's initial pose set to the robot's spawn pose.
+
+    Gazebo spawns the robot at (x_pose, y_pose, yaw 0). Without this, AMCL starts at the map
+    centre and RViz shows the robot in the wrong place until someone clicks 2D Pose Estimate.
+    """
+    params_file = LaunchConfiguration("params_file").perform(context)
+    x = float(LaunchConfiguration("x_pose").perform(context))
+    y = float(LaunchConfiguration("y_pose").perform(context))
+
+    with open(params_file) as f:
+        params = yaml.safe_load(f)
+    amcl = params.setdefault("amcl", {}).setdefault("ros__parameters", {})
+    amcl["set_initial_pose"] = True
+    amcl["initial_pose"] = {"x": x, "y": y, "z": 0.0, "yaw": 0.0}
+
+    out = tempfile.NamedTemporaryFile("w", prefix="nav2_maze_", suffix=".yaml", delete=False)
+    yaml.safe_dump(params, out, sort_keys=False)
+    out.close()
+
+    nav2_bringup = get_package_share_directory("nav2_bringup")
+    return [IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(os.path.join(nav2_bringup, "launch", "bringup_launch.py")),
+        launch_arguments={
+            "map": LaunchConfiguration("map"),
+            "slam": LaunchConfiguration("slam"),
+            "params_file": out.name,
+            "use_sim_time": "true",
+            "autostart": "true",
+        }.items(),
+        condition=IfCondition(LaunchConfiguration("nav")),
+    )]
 
 
 def generate_launch_description():
@@ -67,17 +104,7 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(os.path.join(tb3_gazebo, "launch", "spawn_turtlebot3.launch.py")),
         launch_arguments={"x_pose": x_pose, "y_pose": y_pose}.items(),
     )
-    nav2 = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(os.path.join(nav2_bringup, "launch", "bringup_launch.py")),
-        launch_arguments={
-            "map": LaunchConfiguration("map"),
-            "slam": LaunchConfiguration("slam"),
-            "params_file": LaunchConfiguration("params_file"),
-            "use_sim_time": "true",
-            "autostart": "true",
-        }.items(),
-        condition=IfCondition(nav),
-    )
+    nav2 = OpaqueFunction(function=with_initial_pose)
     rviz = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(nav2_bringup, "launch", "rviz_launch.py")),
         launch_arguments={"use_sim_time": "true"}.items(),

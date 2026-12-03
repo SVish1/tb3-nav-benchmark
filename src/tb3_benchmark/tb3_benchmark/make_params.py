@@ -27,8 +27,30 @@ def load(path: Path) -> dict:
         return yaml.safe_load(f)
 
 
+def apply_common_overrides(params: dict) -> dict:
+    """Changes to the ROBOTIS base params that apply to every configuration (sim and real).
+
+    - Collision monitor: the base value lets a laser scan be at most 0.2 s old. On a loaded laptop
+      (Gazebo + Nav2 + RViz in WSL) scans often arrive 0.2-0.3 s late, so the robot keeps getting
+      stopped ("Robot to stop due to invalid source"). 1.0 s still catches a dead sensor.
+    - Costmaps: the base config feeds the same /scan into both an obstacle layer and a voxel layer.
+      The voxel layer only matters for 3D sensors; on a 2D LiDAR it doubles the work and, with late
+      scans, leaves extra phantom obstacles. Keep obstacle + inflation only.
+    """
+    cm = params.get("collision_monitor", {}).get("ros__parameters", {})
+    if "scan" in cm:
+        cm["scan"]["source_timeout"] = 1.0
+
+    for costmap in ("local_costmap", "global_costmap"):
+        node = params.get(costmap, {}).get(costmap, {}).get("ros__parameters", {})
+        if "plugins" in node and "voxel_layer" in node["plugins"]:
+            node["plugins"] = [p for p in node["plugins"] if p != "voxel_layer"]
+            node.pop("voxel_layer", None)
+    return params
+
+
 def build(planner: str, controller: str, max_speed: float | None = None) -> dict:
-    params = copy.deepcopy(load(CONFIG_DIR / "base" / "nav2_burger_base.yaml"))
+    params = apply_common_overrides(copy.deepcopy(load(CONFIG_DIR / "base" / "nav2_burger_base.yaml")))
     p_overlay = load(CONFIG_DIR / "planners" / f"{planner}.yaml")
     c_overlay = load(CONFIG_DIR / "controllers" / f"{controller}.yaml")
 

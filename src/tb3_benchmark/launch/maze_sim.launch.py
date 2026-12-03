@@ -28,6 +28,8 @@ from launch.conditions import IfCondition, UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 
+from tb3_benchmark.make_params import apply_common_overrides
+
 
 def with_initial_pose(context, *args, **kwargs):
     """Start Nav2 with AMCL's initial pose set to the robot's spawn pose.
@@ -40,7 +42,7 @@ def with_initial_pose(context, *args, **kwargs):
     y = float(LaunchConfiguration("y_pose").perform(context))
 
     with open(params_file) as f:
-        params = yaml.safe_load(f)
+        params = apply_common_overrides(yaml.safe_load(f))
     amcl = params.setdefault("amcl", {}).setdefault("ros__parameters", {})
     amcl["set_initial_pose"] = True
     amcl["initial_pose"] = {"x": x, "y": y, "z": 0.0, "yaw": 0.0}

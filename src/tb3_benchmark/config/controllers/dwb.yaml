@@ -27,6 +27,8 @@ controller_server:
       linear_granularity: 0.05
       angular_granularity: 0.025
       transform_tolerance: 0.2
+      prune_plan: true
+      forward_prune_distance: 0.8  # default 2.0 reaches the corridor above through the wall and DWB turns towards it
       xy_goal_tolerance: 0.05
       trans_stopped_velocity: 0.05  # has to be below max_vel_x (0.15)
       short_circuit_trajectory_evaluation: true

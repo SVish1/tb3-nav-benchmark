@@ -29,6 +29,8 @@ All configs get the same changes (`apply_common_overrides()` in `make_params.py`
 
 DWB only: vx_samples 8, vtheta_samples 16, sim_time 1.0 s (default 20 x 40 samples was too slow
 for my laptop, ~7 Hz instead of 10 Hz) and trans_stopped_velocity 0.05 (must be below the 0.15 m/s cap).
+Also forward_prune_distance 2.0 -> 0.8 m: with 2.0 the local plan wrapped around into the corridor above
+(only 1 m away through the wall) and DWB turned the robot towards the wall.
 
 Simulation only: the maze map has a 1.5 m free border, because NavFn's max path length depends on map size.
 

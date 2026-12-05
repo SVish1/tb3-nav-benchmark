@@ -56,6 +56,12 @@ def apply_common_overrides(params: dict) -> dict:
         amcl["update_min_a"] = 0.1   # rad between filter updates (was 0.2)
         amcl["max_beams"] = 120      # more scan points for matching (was 60)
 
+    # Goal tolerance 0.25 m -> 0.10 m: in a 3 m maze 25 cm is too loose to compare how accurately
+    # the controllers stop. Heading tolerance stays at 0.25 rad.
+    gc = params.get("controller_server", {}).get("ros__parameters", {}).get("goal_checker")
+    if gc is not None:
+        gc["xy_goal_tolerance"] = 0.10
+
     cm = params.get("collision_monitor", {}).get("ros__parameters", {})
     if "scan" in cm:
         cm["scan"]["source_timeout"] = 1.0

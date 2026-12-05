@@ -26,6 +26,7 @@ All configs get the same changes (`apply_common_overrides()` in `make_params.py`
 - no voxel layer in the costmaps (2D LiDAR only)
 - inflation radius 0.5 m -> 0.25 m (1 m wide corridors)
 - AMCL: update_min_a 0.1, max_beams 120 (less drift after turns)
+- goal tolerance 0.25 m -> 0.10 m (heading stays 0.25 rad)
 
 DWB only: wrapped in Nav2's RotationShimController (turns on the spot when the path is >45 deg off,
 then hands over to DWB; plain DWB kept stalling at the 90 deg turns). So results are "DWB + rotation shim".
@@ -53,9 +54,11 @@ In ROS 2 Jazzy the TurtleBot3 diff drive controller already uses the OpenCR IMU 
 
 ## Metrics (logged per goal by `run_benchmark`)
 success, time to goal, path length, minimum obstacle clearance, angular-velocity oscillations,
-final position and heading error (AMCL pose vs goal).
+final position and heading error (map -> base_footprint TF when the robot stops vs goal), and in sim
+also the true error from Gazebo's pose.
 
 ## Known limitations (write these into the report)
-- No external ground truth yet: final errors are measured against AMCL, not reality
+- Real robot: no external ground truth yet, final errors are measured against AMCL, not reality
+  (in sim the true error comes from Gazebo)
 - One environment only
 - 10 real runs per config is a small sample: report mean +/- std and treat differences cautiously

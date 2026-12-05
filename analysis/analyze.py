@@ -10,7 +10,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 
-METRICS = ["time_s", "path_length_m", "min_clearance_m", "oscillations", "final_xy_error_m"]
+METRICS = ["time_s", "path_length_m", "min_clearance_m", "oscillations", "final_xy_error_m", "true_xy_error_m"]
 
 
 def load(results_dir: Path) -> pd.DataFrame:
@@ -25,7 +25,8 @@ def summarise(df: pd.DataFrame) -> pd.DataFrame:
     df["success"] = (df["result"] == "succeeded").astype(float)
     ok = df[df["success"] == 1.0]
     rate = df.groupby(["env", "config"])["success"].agg(success_rate="mean", n_goals="count")
-    stats = ok.groupby(["env", "config"])[METRICS].agg(["mean", "std"])
+    metrics = [m for m in METRICS if m in df.columns]  # older CSVs have no true_xy_error_m
+    stats = ok.groupby(["env", "config"])[metrics].agg(["mean", "std"])
     stats.columns = [f"{m}_{s}" for m, s in stats.columns]
     return rate.join(stats).round(3).reset_index()
 

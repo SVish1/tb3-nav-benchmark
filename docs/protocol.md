@@ -16,7 +16,7 @@ SLAM is fixed: one map made with SLAM Toolbox before any runs.
 ## Fixed for every run
 - Max forward speed 0.15 m/s (all controllers and the velocity smoother)
 - Same map, same route (`src/tb3_benchmark/config/routes/maze_route.yaml`), same start pose
-- Goal tolerances xy 0.15 m, yaw 0.25 rad
+- Goal tolerances xy 0.25 m, yaw 0.25 rad (same in sim and real)
 - Battery above 11.4 V on the real robot (check before each block of runs)
 - Params frozen and tagged in git before the real runs (`git tag real-runs-v1`)
 
@@ -26,7 +26,8 @@ All configs get the same changes (`apply_common_overrides()` in `make_params.py`
 - no voxel layer in the costmaps (2D LiDAR only)
 - inflation radius 0.5 m -> 0.25 m (1 m wide corridors)
 - AMCL: update_min_a 0.1, max_beams 120 (less drift after turns)
-- goal tolerance 0.25 m -> 0.15 m (heading stays 0.25 rad); 0.10 m was tried but goals took up to 2 min
+- goal tolerance kept at 0.25 m / 0.25 rad (TurtleBot default). 0.10 and 0.15 m were tried: MPPI crept
+  around every goal for 40-90 s, and the real robot localizes worse than sim
 
 DWB only: wrapped in Nav2's RotationShimController (turns on the spot when the path is >45 deg off,
 then hands over to DWB; plain DWB kept stalling at the 90 deg turns). So results are "DWB + rotation shim".

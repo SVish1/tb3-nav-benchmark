@@ -56,12 +56,12 @@ def apply_common_overrides(params: dict) -> dict:
         amcl["update_min_a"] = 0.1   # rad between filter updates (was 0.2)
         amcl["max_beams"] = 120      # more scan points for matching (was 60)
 
-    # Goal tolerance 0.25 m -> 0.15 m (heading stays 0.25 rad). I tried 0.10 m first, but AMCL itself
-    # is only accurate to ~5 cm, so the robot crept around the goal for up to 2 min. How precisely each
-    # controller really stops is measured separately (true_xy_error_m in sim).
+    # Goal tolerance stays at the TurtleBot default 0.25 m / 0.25 rad. I tried 0.10 and 0.15 m: MPPI
+    # then crept around every goal for 40-90 s (AMCL itself wobbles ~5 cm), and on the real robot
+    # localization is worse. How precisely each controller stops is in true_xy_error_m (sim only).
     gc = params.get("controller_server", {}).get("ros__parameters", {}).get("goal_checker")
     if gc is not None:
-        gc["xy_goal_tolerance"] = 0.15
+        gc["xy_goal_tolerance"] = 0.25
 
     cm = params.get("collision_monitor", {}).get("ros__parameters", {})
     if "scan" in cm:

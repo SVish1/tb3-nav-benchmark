@@ -55,7 +55,7 @@ python3 analysis/analyze.py data/results
 ```
 
 ### The maze
-`src/tb3_benchmark/worlds/maze.sdf` is a 3 m x 3 m S-shaped maze with 1 m corridors and one round post to steer around. The map `maps/maze.yaml` is its exact ground truth. Both are generated from one wall list by `src/tb3_benchmark/tools/generate_maze.py`: edit the walls there and rerun it, never edit the SDF or map by hand.
+`src/tb3_benchmark/worlds/maze.sdf` is a 3 m x 3 m S-shaped maze with 1 m corridors, ~1 m gaps and one round post to steer around. The map `maps/maze.yaml` is its exact ground truth. Both are generated from one wall list by `src/tb3_benchmark/tools/generate_maze.py`: edit the walls there and rerun it, never edit the SDF or map by hand.
 
 ```
 +-----------------------------+

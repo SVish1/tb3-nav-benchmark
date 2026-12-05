@@ -5,7 +5,7 @@ Edit WALLS / OBSTACLES, then run from the repo root:
 
     python3 src/tb3_benchmark/tools/generate_maze.py
 
-Layout (3 m x 3 m, origin in the centre, corridors 1 m wide):
+Layout (3 m x 3 m, origin in the centre, corridors and gaps ~1 m wide):
 
     +-----------------------------+  y = 1.5
     |                        g3 * |   top corridor
@@ -30,8 +30,9 @@ WALLS = [
     ("outer_north", -HALF, HALF, HALF, HALF),
     ("outer_west", -HALF, -HALF, -HALF, HALF),
     ("outer_east", HALF, -HALF, HALF, HALF),
-    ("inner_low", -HALF, -0.5, 0.7, -0.5),   # gap on the right: bottom -> middle
-    ("inner_high", -0.7, 0.5, HALF, 0.5),    # gap on the left: middle -> top
+    # gaps are ~1 m wide; with 0.75 m DWB got stuck in the 90 deg turns
+    ("inner_low", -HALF, -0.5, 0.45, -0.5),   # gap on the right: bottom -> middle
+    ("inner_high", -0.45, 0.5, HALF, 0.5),    # gap on the left: middle -> top
 ]
 
 # (name, x, y, radius): round posts the controllers have to steer around

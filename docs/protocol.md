@@ -25,9 +25,11 @@ All configs get the same changes (`apply_common_overrides()` in `make_params.py`
 - collision monitor scan timeout 0.2 s -> 1.0 s (scans arrive ~0.2 s late on my laptop)
 - no voxel layer in the costmaps (2D LiDAR only)
 - inflation radius 0.5 m -> 0.25 m (1 m wide corridors)
-- AMCL: update_min_a 0.1, alpha1 0.4, max_beams 120 (less drift after turns)
+- AMCL: update_min_a 0.1, max_beams 120 (less drift after turns)
 
-DWB only: vx_samples 8, vtheta_samples 16, sim_time 1.0 s (default 20 x 40 samples was too slow
+DWB only: wrapped in Nav2's RotationShimController (turns on the spot when the path is >45 deg off,
+then hands over to DWB; plain DWB kept stalling at the 90 deg turns). So results are "DWB + rotation shim".
+DWB also: vx_samples 8, vtheta_samples 16, sim_time 1.0 s (default 20 x 40 samples was too slow
 for my laptop, ~7 Hz instead of 10 Hz) and trans_stopped_velocity 0.05 (must be below the 0.15 m/s cap).
 Also forward_prune_distance 2.0 -> 0.8 m: with 2.0 the local plan wrapped around into the corridor above
 (only 1 m away through the wall) and DWB turned the robot towards the wall.

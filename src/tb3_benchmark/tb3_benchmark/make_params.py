@@ -50,10 +50,10 @@ def apply_common_overrides(params: dict) -> dict:
 
     amcl = params.get("amcl", {}).get("ros__parameters", {})
     if amcl:
-        # Wheel odometry overestimates rotation slightly (wheel slip on the spot turns), so AMCL
-        # re-checks against the LiDAR more often when turning and trusts rotation odometry less.
+        # AMCL re-checks against the LiDAR more often when turning and uses more scan points.
+        # (alpha1 stays at the default 0.2: I tried 0.4 while odometry was slipping, but after the
+        # caster fix odometry is accurate and 0.4 made the localization tilt a few degrees.)
         amcl["update_min_a"] = 0.1   # rad between filter updates (was 0.2)
-        amcl["alpha1"] = 0.4         # rotation noise from rotation (was 0.2)
         amcl["max_beams"] = 120      # more scan points for matching (was 60)
 
     cm = params.get("collision_monitor", {}).get("ros__parameters", {})

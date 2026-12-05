@@ -20,6 +20,18 @@ SLAM is fixed: one map made with SLAM Toolbox before any runs.
 - Battery above 11.4 V on the real robot (check before each block of runs)
 - Params frozen and tagged in git before the real runs (`git tag real-runs-v1`)
 
+## Changes from the default TurtleBot3 Nav2 params
+All configs get the same changes (`apply_common_overrides()` in `make_params.py`):
+- collision monitor scan timeout 0.2 s -> 1.0 s (scans arrive ~0.2 s late on my laptop)
+- no voxel layer in the costmaps (2D LiDAR only)
+- inflation radius 0.5 m -> 0.25 m (1 m wide corridors)
+- AMCL: update_min_a 0.1, alpha1 0.4, max_beams 120 (less drift after turns)
+
+DWB only: vx_samples 8, vtheta_samples 16, sim_time 1.0 s (default 20 x 40 samples was too slow
+for my laptop, ~7 Hz instead of 10 Hz) and trans_stopped_velocity 0.05 (must be below the 0.15 m/s cap).
+
+Simulation only: the maze map has a 1.5 m free border, because NavFn's max path length depends on map size.
+
 ## Raw vs fused: important detail
 In ROS 2 Jazzy the TurtleBot3 diff drive controller already uses the OpenCR IMU for heading
 (`odometry.use_imu: true` in `turtlebot3_bringup/param/burger.yaml`). So:

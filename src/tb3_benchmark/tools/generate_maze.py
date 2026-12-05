@@ -40,7 +40,9 @@ OBSTACLES = [
 ]
 
 MAP_RESOLUTION = 0.05  # m per pixel
-MAP_MARGIN = 0.1       # m of free border around the outer walls
+MAP_MARGIN = 1.5       # m of free border around the outer walls
+# NavFn stops tracing a path after 4 x map width (in half-cell steps), so a 3.25 m map
+# only allows ~6.5 m paths. The S-route is ~8 m, so the map needs extra border.
 
 
 def wall_box(x1, y1, x2, y2):

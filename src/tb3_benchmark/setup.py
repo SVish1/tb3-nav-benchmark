@@ -19,6 +19,7 @@ setup(
         ("share/" + package_name + "/config", ["config/ekf.yaml"]),
         ("share/" + package_name + "/worlds", glob("worlds/*.sdf")),
         ("share/" + package_name + "/maps", glob("maps/*")),
+        ("share/" + package_name + "/models/turtlebot3_burger", glob("models/turtlebot3_burger/*")),
     ],
     install_requires=["setuptools", "pyyaml"],
     zip_safe=True,

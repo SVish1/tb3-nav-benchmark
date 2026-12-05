@@ -33,6 +33,8 @@ Also forward_prune_distance 2.0 -> 0.8 m: with 2.0 the local plan wrapped around
 (only 1 m away through the wall) and DWB turned the robot towards the wall.
 
 Simulation only: the maze map has a 1.5 m free border, because NavFn's max path length depends on map size.
+The simulated Burger uses a copy of the ROBOTIS model with a low-friction caster ball (models/turtlebot3_burger);
+with the original, the caster dragged when turning and the wheel odometry drifted.
 The gaps between corridors were widened from 0.75 m to ~1 m (DWB could not make the 90 deg turns).
 
 ## Raw vs fused: important detail

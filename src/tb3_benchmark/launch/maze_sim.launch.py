@@ -27,6 +27,7 @@ from launch.actions import (AppendEnvironmentVariable, DeclareLaunchArgument, In
 from launch.conditions import IfCondition, UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
+from launch_ros.actions import Node
 
 from tb3_benchmark.make_params import apply_common_overrides
 
@@ -102,9 +103,21 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(os.path.join(tb3_gazebo, "launch", "robot_state_publisher.launch.py")),
         launch_arguments={"use_sim_time": "true"}.items(),
     )
-    spawn = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(os.path.join(tb3_gazebo, "launch", "spawn_turtlebot3.launch.py")),
-        launch_arguments={"x_pose": x_pose, "y_pose": y_pose}.items(),
+    # Spawn my copy of the Burger (low-friction caster, see models/turtlebot3_burger/model.sdf)
+    # instead of turtlebot3_gazebo's spawn_turtlebot3.launch.py, and start the same bridge it starts.
+    spawn = Node(
+        package="ros_gz_sim",
+        executable="create",
+        arguments=["-name", "burger", "-file", os.path.join(pkg, "models", "turtlebot3_burger", "model.sdf"),
+                   "-x", x_pose, "-y", y_pose, "-z", "0.01"],
+        output="screen",
+    )
+    bridge = Node(
+        package="ros_gz_bridge",
+        executable="parameter_bridge",
+        arguments=["--ros-args", "-p",
+                   "config_file:=" + os.path.join(tb3_gazebo, "params", "turtlebot3_burger_bridge.yaml")],
+        output="screen",
     )
     nav2 = OpaqueFunction(function=with_initial_pose)
     rviz = IncludeLaunchDescription(
@@ -120,6 +133,7 @@ def generate_launch_description():
         gz_client,
         robot_state_publisher,
         spawn,
+        bridge,
         nav2,
         rviz,
     ])

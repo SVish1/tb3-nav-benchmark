@@ -29,6 +29,8 @@ All configs get the same changes (`apply_common_overrides()` in `make_params.py`
 
 DWB only: wrapped in Nav2's RotationShimController (turns on the spot when the path is >45 deg off,
 then hands over to DWB; plain DWB kept stalling at the 90 deg turns). So results are "DWB + rotation shim".
+MPPI only: model_dt 0.05 -> 0.1 (Jazzy MPPI refuses to start if model_dt is shorter than the 10 Hz controller
+period), time_steps 56 -> 28 (same 2.8 s look-ahead), batch_size 2000 -> 1000 (laptop).
 DWB also: vx_samples 8, vtheta_samples 16, sim_time 1.0 s (default 20 x 40 samples was too slow
 for my laptop, ~7 Hz instead of 10 Hz) and trans_stopped_velocity 0.05 (must be below the 0.15 m/s cap).
 Also forward_prune_distance 2.0 -> 0.8 m: with 2.0 the local plan wrapped around into the corridor above
